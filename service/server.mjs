@@ -111,19 +111,21 @@ async function runOperation(req, res, url, operation) {
 }
 
 /**
- * One line per request (time, route, user agent) so a connector handshake, such as
- * Copilot Studio probing /mcp, can be followed from the terminal without a debugger.
- * Logged before the token check so refused calls show up too; never logs the token.
+ * One line per request (time, route, status, user agent) so a connector handshake, such
+ * as Copilot Studio probing /mcp, can be followed from the terminal without a debugger.
+ * Written when the response finishes so refused calls show their 401; never logs the token.
  */
-function logRequest(req, route) {
-  // eslint-disable-next-line no-console
-  console.log(new Date().toISOString(), route, req.headers['user-agent'] || '');
+function logRequest(req, res, route) {
+  res.on('finish', () => {
+    // eslint-disable-next-line no-console
+    console.log(new Date().toISOString(), route, res.statusCode, req.headers['user-agent'] || '');
+  });
 }
 
 async function handle(req, res) {
   const url = new URL(req.url, `http://${req.headers.host}`);
   const route = `${req.method} ${url.pathname}`;
-  logRequest(req, route);
+  logRequest(req, res, route);
 
   if (route === 'GET /health') return send(res, 200, { ok: true, uploadTarget: config.uploadTarget });
   if (route === 'GET /openapi.json') return send(res, 200, openapi);

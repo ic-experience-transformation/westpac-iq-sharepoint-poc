@@ -177,7 +177,14 @@ did, December 2026). The same endpoint then goes in as a Power Platform custom c
    key (only the 48-character value). Testing `InvokeMCP` with `jsonrpc` 2.0, `id` 1,
    `method` tools/list should return 200 and the three tools.
 3. In the agent, Plugins > search the connector name > Add, then set Authentication to
-   **Shared account** with that connection.
+   **Shared account** with that connection. Connections all carry the connector's name, so
+   if more than one exists the picker cannot tell them apart: keep a single connection
+   whose Test-tab call returns 200, or the agent may bind to a stale key and report
+   "Can't load tools" (the service log shows the 401).
+4. The agent only answers once the environment has Copilot Credits. In a tenant without
+   any, the free one-month **Microsoft Copilot Studio (Trial)** in the Microsoft 365
+   marketplace ("License granting message capacity") supplies them; turn off its recurring
+   billing before it renews as a paid plan.
 
 The file's `host` is the current tunnel or deployment hostname; edit it (or the
 connector's General tab) every time the service moves. This route is also why two

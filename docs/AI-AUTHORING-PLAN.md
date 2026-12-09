@@ -153,7 +153,28 @@ Validation covers section, topic list, slug shape and a real calendar date; "slu
 is an overwrite check against Edge Delivery (`overwrite: true` to replace), and "author
 exists" is not checked, since there are no author pages yet. The audit log is not built.
 
-### Step 3: Copilot Studio agent (1.5 days)
+### Step 3: Copilot Studio agent (1.5 days) — END-TO-END PROVEN 10 December 2026
+
+Proven: the agent "Westpac IQ Author" in the bbulls developer environment took the RBA
+test brief in the Copilot Studio Preview, drafted from the notes only, waited for approval,
+called `create_article` (document in SharePoint, preview link, placeholder-image warning
+passed through) and, on "publish it", `publish_article`; the article went live at
+`/economics/2026/12/rba-holds-at-485-in-december` with the full theme. About 17 Copilot
+credits for the whole conversation. What it took, beyond the plan below:
+
+- A Dataverse-backed environment: the trial tenant's default environment had none and no
+  capacity to add one; a free Power Apps Developer Plan environment solved it.
+- Copilot Credits: the tenant had none, Azure pay-as-you-go was refused (new-tenant
+  eligibility review), and the free one-month **Microsoft Copilot Studio (Trial)** from the
+  Microsoft 365 marketplace supplied them (renews as paid on 8 January 2027 unless
+  recurring billing is turned off).
+- The MCP dialog was unavailable in that environment, so the service is attached as a
+  Power Platform custom connector (`service/copilot-studio/mcp-connector.swagger.json`,
+  steps in `service/README.md`), which needed two small server changes (GET 405,
+  JSON-only Accept). Two connections with identical names made the first attempt bind to
+  a bad key; the agent must point at a connection whose test returns 200.
+- Not yet done from the list below: publishing the agent to Teams and the missing-data
+  brief; the agent did ask for an optional image and date rather than inventing them.
 
 - Create the agent "Westpac IQ Author" in the Power Platform environment. Instructions carry
   the house style (short paragraphs, Australian spelling, no invented figures, uppercase
