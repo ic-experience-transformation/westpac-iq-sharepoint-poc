@@ -152,3 +152,12 @@ Function with a custom handler, an App Service, or a container. Put the four sec
 Key Vault or the platform's app settings instead of `service/.env`, set `SERVICE_TOKEN`,
 and front it with HTTPS. Copilot Studio reads `/openapi.json` to build its connector;
 Claude Desktop takes the `/mcp` URL with the bearer token as a custom connector.
+
+## Copilot Studio
+
+Connect the service to a Copilot Studio agent as an MCP server (Tools > Add a tool >
+New tool > Model Context Protocol): Server URL `https://<host>/mcp`, authentication
+**API key**, type **Header**, name `x-api-key`, value the `SERVICE_TOKEN`. The agent
+instructions to paste are in `copilot-studio/instructions.md`. For a first look the
+host can be a Cloudflare quick tunnel (`cloudflared tunnel --url http://localhost:8787`),
+whose URL changes on every start; for anything lasting, deploy the service (above).

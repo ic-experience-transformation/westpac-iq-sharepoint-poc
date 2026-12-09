@@ -85,10 +85,16 @@ function readBody(req) {
 }
 
 /** Constant-time comparison, so a wrong token takes as long to reject as a nearly right one. */
+/**
+ * Callers prove themselves with the service token, either as
+ * `Authorization: Bearer <token>` (Claude, curl) or as `x-api-key: <token>`
+ * (Copilot Studio's API-key connection sends a bare value in a named header).
+ */
 function authorised(req) {
   if (!config.serviceToken) return true;
-  const presented = Buffer.from(req.headers.authorization || '');
-  const expected = Buffer.from(`Bearer ${config.serviceToken}`);
+  const apiKey = req.headers['x-api-key'];
+  const presented = Buffer.from(apiKey || req.headers.authorization || '');
+  const expected = Buffer.from(apiKey ? config.serviceToken : `Bearer ${config.serviceToken}`);
   return presented.length === expected.length && timingSafeEqual(presented, expected);
 }
 
