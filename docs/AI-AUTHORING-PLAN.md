@@ -108,7 +108,14 @@ index-driven "Latest articles" section; the section pages are fully index-driven
 Done when: publishing a new article document makes it appear on the home and section pages
 within a minute, with no other edit.
 
-### Step 2: Article service (2 days)
+### Step 2: Article service (2 days) — END-TO-END PROVEN 10 December 2026
+
+With the Entra app registration (application permission `Sites.Selected`, write granted on
+the one site through Graph), one `POST /articles` with a JSON brief wrote the Word document
+into `website/economics/2026/12/` through Microsoft Graph and previewed it; `POST
+/articles/publish` took it live; about 70 seconds later the indexer had it and it led the
+home page, the Economics page and the related section of another article. No person
+touched SharePoint or the sidekick.
 
 - Azure Function App, Node 22, one `POST /articles` endpoint and one `POST /articles/{slug}/publish`.
   Input schema: `title, section, slug?, topics[], standfirst, body (markdown), author
