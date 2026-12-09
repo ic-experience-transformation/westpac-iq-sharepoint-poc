@@ -80,7 +80,16 @@ that take calendar time regardless of effort.
 | Entra app registration for the service | Entra admin centre | Application permission `Sites.Selected` on Microsoft Graph, then grant the app write on the Westpac IQ Content site. Client secret or certificate. On the POC tenant you are global admin; at Westpac this is an IT request. |
 | Edge Delivery API key | Admin API, `/config/{org}/sites/{site}/apiKeys.json` | A key with the `publish` role for the service. Replaces the 24-hour user token and does not depend on anyone's login. |
 
-### Step 1: Self-updating listing (1 day)
+### Step 1: Self-updating listing (1 day) — DONE 9 December 2026
+
+Built and proven live: publishing a second article made it appear on the home page, the
+Economics page and the first article's related section with no other edit. Learned on
+the way: the index definition is posted as YAML to
+`/config/{org}/sites/{site}/content/query.yaml`; the indexer creates `query-index.xlsx`
+in the SharePoint folder on its first run, that sheet needs one preview and publish, and
+after that the served `/query-index.json` refreshes by itself about 30 seconds after
+each publish. The home page keeps its curated card wells for now and adds an
+index-driven "Latest articles" section; the section pages are fully index-driven.
 
 - Add an index to the site config (tools.aem.live or Admin API) over `/economics/**`,
   `/markets/**`, `/thought-leadership/**` with columns: path, title, description, image,
