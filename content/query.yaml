@@ -1,55 +1,47 @@
-# The site's query index, as configured at tools.aem.live (Admin API:
-# POST /config/{org}/sites/{site}/content/query.yaml). Kept here so the columns
-# blocks/article-list/article-list.js reads have a definition in the repo; the
-# live copy is the one that counts, so change both together.
-#
-# Every article's Metadata table (content/lib/article-page.mjs) becomes <meta>
-# tags in the page head; the indexer reads them from the published page and
-# writes one row per article to /query-index.json.
 version: 1
+
 indices:
   default:
     include:
-      - /economics/**
-      - /markets/**
-      - /thought-leadership/**
+      - '/economics/**'
+      - '/markets/**'
+      - '/thought-leadership/**'
     exclude:
-      # The section listing pages are not articles.
-      - /economics
-      - /markets
-      - /thought-leadership
+      - '/economics'
+      - '/markets'
+      - '/thought-leadership'
     target: /query-index.json
     properties:
       title:
         select: head > meta[property="og:title"]
-        value: attribute(el, "content")
+        value: attribute(el, 'content')
       description:
         select: head > meta[name="description"]
-        value: attribute(el, "content")
+        value: attribute(el, 'content')
       image:
         select: head > meta[property="og:image"]
-        value: attribute(el, "content")
+        value: match(attribute(el, 'content'), 'https:\/\/[^/]+(\/.*)')
       author:
         select: head > meta[name="author"]
-        value: attribute(el, "content")
+        value: attribute(el, 'content')
       authorRole:
         select: head > meta[name="author-role"]
-        value: attribute(el, "content")
+        value: attribute(el, 'content')
       published:
         select: head > meta[name="published"]
-        value: attribute(el, "content")
+        value: attribute(el, 'content')
       readTime:
         select: head > meta[name="read-time"]
-        value: attribute(el, "content")
+        value: attribute(el, 'content')
       section:
         select: head > meta[name="section"]
-        value: attribute(el, "content")
+        value: attribute(el, 'content')
       topics:
         select: head > meta[name="topics"]
-        value: attribute(el, "content")
+        value: attribute(el, 'content')
       secure:
         select: head > meta[name="secure"]
-        value: attribute(el, "content")
+        value: attribute(el, 'content')
       lastModified:
         select: none
-        value: parseTimestamp(headers["last-modified"], "ddd, DD MMM YYYY hh:mm:ss GMT")
+        value: parseTimestamp(headers['last-modified'], 'ddd, DD MMM YYYY hh:mm:ss GMT')
