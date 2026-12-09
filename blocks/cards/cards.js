@@ -31,9 +31,9 @@
  * and "cards latest".
  */
 import {
-  escapeHtml, hrefOf, hydrate, imageHTML, pick, text,
+  hrefOf, hydrate, pick, text,
 } from '../../scripts/block-utils.js';
-import { bylineHTML, chipHTML, metaHTML } from '../../scripts/article-utils.js';
+import { cardHTML } from '../../scripts/article-utils.js';
 
 const SECURE_FLAG = 'secure';
 
@@ -97,11 +97,13 @@ function extractCard(row, index) {
     .filter((p) => p !== topicEl && p !== titleEl && !isSecureFlag(p));
   const { metaEl, summaryEls, authorsEl } = splitMetaSummaryAuthors(remaining);
 
+  const image = pick(imageCell, 'img');
   return {
     index,
     bodyIndex,
     imageIndex,
-    image: pick(imageCell, 'picture, img'),
+    imageSrc: image?.getAttribute('src') ?? '',
+    imageAlt: image?.getAttribute('alt') ?? '',
     topic: text(topicEl),
     topicHref: hrefOf(topicEl),
     title: text(titleEl),
@@ -115,32 +117,17 @@ function extractCard(row, index) {
 
 export function extractData(block) {
   // An empty authored row (a stray table row) renders nothing rather than a blank card.
-  const cards = [...block.children].map(extractCard).filter((card) => card.title || card.image);
+  const cards = [...block.children].map(extractCard).filter((card) => card.title || card.imageSrc);
   return { cards };
 }
 
+/** Each card points its editor locators at the authored row and cells it came from. */
 function renderCard(card) {
-  const c = card;
-  const title = c.href ? `<a href="${escapeHtml(c.href)}">${escapeHtml(c.title)}</a>` : escapeHtml(c.title);
-  const chip = c.topic ? chipHTML(c.topic, c.topicHref, 'cards-topic') : '';
-  const lock = c.secure ? '<span class="cards-lock" role="img" aria-label="Sign in to read"></span>' : '';
-
-  // The chip sits over the image when there is one, otherwise it opens the body.
-  const media = c.image
-    ? `<div class="cards-card-image" data-src="${c.index}.${c.imageIndex}">${imageHTML(c.image)}${chip}${lock}</div>`
-    : `<div class="cards-card-image cards-card-image-empty">${chip}${lock}</div>`;
-
-  return `
-    <li class="cards-card${c.secure ? ' cards-card-secure' : ''}" data-src="${c.index}">
-      ${media}
-      <div class="cards-card-body" data-src="${c.index}.${c.bodyIndex}">
-        <h3 class="cards-title">${title}</h3>
-        ${c.meta ? metaHTML(c.meta, 'cards-meta') : ''}
-        ${c.summary.map((s) => `<p class="cards-summary">${escapeHtml(s)}</p>`).join('')}
-        ${c.authors ? bylineHTML({ name: c.authors }, 'cards-authors') : ''}
-      </div>
-    </li>
-  `;
+  return cardHTML(card, {
+    card: `${card.index}`,
+    image: `${card.index}.${card.imageIndex}`,
+    body: `${card.index}.${card.bodyIndex}`,
+  });
 }
 
 export function renderHTML(data) {

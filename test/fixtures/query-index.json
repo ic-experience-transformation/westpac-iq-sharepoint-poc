@@ -1,0 +1,64 @@
+{
+  "total": 4,
+  "offset": 0,
+  "limit": 4,
+  "data": [
+    {
+      "path": "/economics/2026/12/aus-cotality-dwelling-prices-november-2026",
+      "title": "Australian dwelling prices: Sharp acceleration in Brisbane and Perth price falls",
+      "description": "November Cotality home value index: –1.7%mth; –5.8%yr.",
+      "image": "https://picsum.photos/seed/wiq-article/600/338",
+      "author": "Matthew Hassan",
+      "authorRole": "Head of Australian Macro-Forecasting, Westpac",
+      "published": "2026-12-01",
+      "readTime": "5 mins",
+      "section": "economics",
+      "topics": "housing, australia",
+      "secure": "false",
+      "lastModified": "1796803866"
+    },
+    {
+      "path": "/economics/2026/12/rbnz-december-mps-review",
+      "title": "Review of RBNZ December 2026 Monetary Policy Statement",
+      "description": "The RBNZ hiked the OCR to 3% as expected and revised up their forecasts of the OCR.",
+      "image": "https://picsum.photos/seed/wiq-l1/600/338",
+      "author": "Kelly Eckhold",
+      "authorRole": "Chief Economist, Westpac New Zealand",
+      "published": "2026-12-09",
+      "readTime": "3 mins",
+      "section": "economics",
+      "topics": "rbnz, interestrates",
+      "secure": "false",
+      "lastModified": "1796803866"
+    },
+    {
+      "path": "/markets/2026/12/market-reactions-rbnz",
+      "title": "Market Reactions to RBNZ",
+      "description": "A review of the markets reactions to today's RBNZ decision.",
+      "image": "",
+      "author": "Imre Speizer",
+      "authorRole": "Senior Market Strategist",
+      "published": "2026-12-09",
+      "readTime": "2 mins",
+      "section": "markets",
+      "topics": "bonds, rbnz",
+      "secure": "true",
+      "lastModified": "1796803866"
+    },
+    {
+      "path": "/thought-leadership/2026/12/cyber-safety-holiday-season",
+      "title": "How to manage cyber safety this holiday season",
+      "description": "",
+      "image": "https://picsum.photos/seed/wiq-c1/600/338",
+      "author": "Westpac Institutional Bank",
+      "authorRole": "",
+      "published": "2026-12-07",
+      "readTime": "4 mins",
+      "section": "thought-leadership",
+      "topics": "cybersecurity",
+      "secure": "false",
+      "lastModified": "1796803866"
+    }
+  ],
+  ":type": "sheet"
+}

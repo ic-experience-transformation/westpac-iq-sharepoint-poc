@@ -60,6 +60,33 @@ const topics = () => [
   block('Topics', [[bullets(TOPICS.map((t) => link(`#${t}`, `/topic.${t}`)))]]),
 ];
 
+/**
+ * An article-list block: cards read from the query index at render time, so
+ * these sections update themselves when an article is published.
+ * `options` are the block's key/value rows (section, topic, limit, skip, exclude).
+ */
+const articleList = (variant, options) => block(
+  `Article List (${variant})`,
+  Object.entries(options).map(([key, value]) => [key, String(value)]),
+);
+
+/** A section listing page: title, then every article of the section from the index. */
+const listingPage = (section, title, description) => document([
+  heading(1, title),
+  para(description),
+  sectionMetadata({ style: 'light' }),
+  sectionBreak(),
+  heading(2, 'Latest articles'),
+  articleList('latest', { section, limit: 9 }),
+  sectionMetadata({ style: 'well' }),
+  sectionBreak(),
+  subscribeCta(),
+  sectionBreak(),
+  topics(),
+  sectionBreak(),
+  metadata({ Title: `${title} | Westpac IQ`, Description: description }),
+]);
+
 // nav: brand, section links, tools, utility strip
 const nav = document([
   para(link(':westpac-w:IQ', '/')),
@@ -160,6 +187,13 @@ const home = document([
   sectionMetadata({ style: 'well' }),
   sectionBreak(),
 
+  // Driven by the query index: anything published under the three sections shows up here.
+  heading(2, 'Latest articles'),
+  para(link('Search for more articles', '/search')),
+  articleList('latest', { limit: 3 }),
+  sectionMetadata({ style: 'well' }),
+  sectionBreak(),
+
   subscribeCta(),
   sectionBreak(),
 
@@ -171,6 +205,10 @@ const home = document([
     Description: 'Economic and market insights from Westpac, published from SharePoint.',
   }),
 ]);
+
+const economics = listingPage('economics', 'Economics', 'Analysis of the Australian and New Zealand economies, monetary policy, housing and more from Westpac Economics.');
+const markets = listingPage('markets', 'Markets', 'Rates, currencies, credit and commodities from Westpac Strategy.');
+const thoughtLeadership = listingPage('thought-leadership', 'Thought leadership', 'Insights on the themes shaping business and finance.');
 
 // one article
 const article = document([
@@ -226,14 +264,19 @@ const article = document([
   sectionMetadata({ style: 'disclaimer' }),
   sectionBreak(),
 
+  // These rows feed the page head and the query index (see docs/AI-AUTHORING-PLAN.md, step 1);
+  // the article-list block reads them back as columns.
   metadata({
     Title: 'Australian dwelling prices: Sharp acceleration in Brisbane and Perth price falls',
     Description: 'November Cotality home value index: –1.7%mth; –5.8%yr.',
     Template: 'article',
     Section: 'economics',
     Author: 'Matthew Hassan',
+    'Author Role': 'Head of Australian Macro-Forecasting, Westpac',
     Published: '2026-12-01',
+    'Read Time': '5 mins',
     Topics: 'housing, australia',
+    Secure: 'false',
   }),
 ]);
 
@@ -241,6 +284,9 @@ const outputs = {
   'nav.docx': nav,
   'footer.docx': footer,
   'index.docx': home,
+  'economics.docx': economics,
+  'markets.docx': markets,
+  'thought-leadership.docx': thoughtLeadership,
   [`${ARTICLE_PATH.slice(1)}.docx`]: article,
 };
 

@@ -83,3 +83,49 @@ export function bylineHTML(author, extraClass = '') {
     : `<span class="wiq-byline-names">${escapeHtml(author.name)}</span>`;
   return `<p class="${classes}">By ${name}</p>`;
 }
+
+/**
+ * One article teaser card, shared by the `cards` block (authored rows) and the
+ * `article-list` block (query index rows) so both render identically.
+ *
+ * @param {object} card
+ * @param {string} card.title
+ * @param {string} card.href
+ * @param {string} [card.imageSrc]   picture URL; no picture gives the short chip strip
+ * @param {string} [card.imageAlt]
+ * @param {string} [card.topic]      "#housing"
+ * @param {string} [card.topicHref]
+ * @param {string} [card.meta]       "December 9 2026 · 3 mins"
+ * @param {string[]} [card.summary]
+ * @param {string} [card.authors]
+ * @param {boolean} [card.secure]
+ * @param {object} [locators]        data-src values for the Universal Editor: { card, image, body }
+ */
+export function cardHTML(card, locators = {}) {
+  const c = card;
+  const src = (key) => (locators[key] !== undefined ? ` data-src="${locators[key]}"` : '');
+  const title = c.href ? `<a href="${escapeHtml(c.href)}">${escapeHtml(c.title)}</a>` : escapeHtml(c.title);
+  const chip = c.topic ? chipHTML(c.topic, c.topicHref, 'cards-topic') : '';
+  const lock = c.secure ? '<span class="cards-lock" role="img" aria-label="Sign in to read"></span>' : '';
+  const picture = c.imageSrc
+    ? `<img src="${escapeHtml(c.imageSrc)}" alt="${escapeHtml(c.imageAlt ?? '')}" loading="lazy">`
+    : '';
+
+  // The chip sits over the image when there is one, otherwise it opens the body.
+  const media = picture
+    ? `<div class="cards-card-image"${src('image')}>${picture}${chip}${lock}</div>`
+    : `<div class="cards-card-image cards-card-image-empty">${chip}${lock}</div>`;
+
+  return `
+    <li class="cards-card${c.secure ? ' cards-card-secure' : ''}"${src('card')}>
+      ${media}
+      <div class="cards-card-body"${src('body')}>
+        <h3 class="cards-title">${title}</h3>
+        ${c.meta ? metaHTML(c.meta, 'cards-meta') : ''}
+        ${(c.summary ?? []).map((s) => `<p class="cards-summary">${escapeHtml(s)}</p>`)
+    .join('')}
+        ${c.authors ? bylineHTML({ name: c.authors }, 'cards-authors') : ''}
+      </div>
+    </li>
+  `;
+}

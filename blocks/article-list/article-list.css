@@ -1,0 +1,9 @@
+/* The cards look comes from cards.css (loaded by the block); only the empty state lives here. */
+.article-list .article-list-empty {
+  margin: 0;
+  padding: 24px;
+  border: 1px dashed var(--wiq-border);
+  color: var(--wiq-muted);
+  font-size: var(--body-font-size-s);
+  text-align: center;
+}
