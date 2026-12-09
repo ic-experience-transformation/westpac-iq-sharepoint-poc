@@ -27,3 +27,4 @@ Edge Delivery Services. Read a block first. Omissions are in the repo or known.
 - Every block is the pipeline in `scripts/block-utils.js`: `extractData(block)` → `renderHTML(data)` (one template literal) → `hydrate()` → `block.replaceChildren`. Escape authored text with `escapeHtml`.
 - `test/fixtures/home.html` and `article.html` are the worked examples of every block's authoring shape; `nav.plain.html` and `footer.plain.html` stand in for the `/nav` and `/footer` documents. Serve the folder statically (`python3 -m http.server 3002`) and open `/test/fixtures/home.html`.
 - Setup and troubleshooting of the SharePoint connection: `docs/SETUP-GUIDE.md`.
+- AI authoring (Copilot Studio agent, article service, self-updating listing): plan and estimates in `docs/AI-AUTHORING-PLAN.md`.
