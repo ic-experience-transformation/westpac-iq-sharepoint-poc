@@ -105,7 +105,11 @@ export default async function decorate(block) {
 
   let rows = [];
   try {
-    rows = selectRows(await fetchIndex(options.index), options);
+    const index = await fetchIndex(options.index);
+    rows = selectRows(index, options);
+    // A topic with no other articles yet falls back to the newest overall, so a
+    // "related" block on a fresh site is never empty.
+    if (!rows.length && options.topic) rows = selectRows(index, { ...options, topic: '' });
   } catch (error) {
     // No index yet (a fresh site) renders the empty state rather than breaking the page.
     // eslint-disable-next-line no-console

@@ -210,75 +210,117 @@ const economics = listingPage('economics', 'Economics', 'Analysis of the Austral
 const markets = listingPage('markets', 'Markets', 'Rates, currencies, credit and commodities from Westpac Strategy.');
 const thoughtLeadership = listingPage('thought-leadership', 'Thought leadership', 'Insights on the themes shaping business and finance.');
 
-// one article
-const article = document([
-  block('Article Header', [
-    [[para(link('#housing', '/topic.housing'), ' ', link('#australia', '/topic.australia'))]],
-    [[heading(1, 'Australian dwelling prices: Sharp acceleration in Brisbane and Perth price falls')]],
-    [[para(image('author.jpg', 48, 48)), para(link('Matthew Hassan', '/authors/matthew-hassan')), para('Head of Australian Macro-Forecasting, Westpac')]],
-    '15:27 December 01 2026',
-    [[para('November Cotality home value index: –1.7%mth; –5.8%yr')]],
-    image('article.jpg', 505, 284),
-  ]),
-  sectionBreak(),
-
-  para('Read full report: ', link('Australian dwelling prices November (PDF 395KB)', '/content/dam/public/westpaciq/documents/dwelling-prices-november-2026.pdf')),
-  para('The Cotality home value index, covering all capitals of Australia, fell 1.7% in November following (downwardly revised) 1.4% and 1.5% declines in October and September. Annual growth dropped to –5.8%yr with prices now down 8.5% from their peak in March.'),
-  para('Across the major cities, Brisbane and Perth again led the declines with eye-catching monthly falls of 3% and 3.5% respectively. Both cities entered the decline later in the piece: these markets have now seen prices decline just over 13% from mid-year peaks, slightly outpacing the Sydney correction. Melbourne and Adelaide continue to track milder declines.'),
-  heading(2, 'Policy'),
-  para('Preliminary estimates show the number of sales, in rolling 3mth terms, down 7.8%qtr and 28.5%yr.'),
-  bullets([
-    [text('Prices: ', { bold: true }), 'national index –1.7%mth, –5.8%yr.'],
-    [text('Turnover: ', { bold: true }), 'sales volumes down 28.5%yr on a rolling three-month basis.'],
-    [text('Outlook: ', { bold: true }), 'the pace of decline is expected to moderate through the first half of 2027.'],
-  ]),
-  para(text('Click on above PDF link for full report', { italics: true })),
-  sectionBreak(),
-
-  subscribeCta(),
-  sectionBreak(),
-
-  heading(2, 'Related articles'),
-  block('Cards (related)', [
-    card({
-      picture: 'r1.jpg', topic: '#housing', topicHref: '/topic.housing', title: 'Housing sentiment sinks but buying intentions positive', href: '/economics/2026/11/housing-sentiment-november', meta: 'November 17 2026 · 6 mins', authors: 'Matthew Hassan',
+/**
+ * An article page from a plain spec, so new articles are one object each.
+ * `body` is a list of paragraphs: strings, or { heading }, or { bullets: [...] }.
+ */
+function articlePage(spec) {
+  const body = spec.body.map((item) => {
+    if (typeof item === 'string') return para(item);
+    if (item.heading) return heading(2, item.heading);
+    if (item.bullets) return bullets(item.bullets.map((b) => (b.lead ? [text(`${b.lead} `, { bold: true }), b.rest] : b)));
+    return para('');
+  });
+  const related = spec.related ?? [];
+  return document([
+    block('Article Header', [
+      [[para(...spec.topics.flatMap((t, i) => (i ? [' ', link(`#${t}`, `/topic.${t}`)] : [link(`#${t}`, `/topic.${t}`)])))]],
+      [[heading(1, spec.title)]],
+      [[para(image('author.jpg', 48, 48)), para(link(spec.author.name, spec.author.path)), para(spec.author.role)]],
+      spec.publishedDisplay,
+      [[para(spec.standfirst)]],
+      image(spec.image, 505, 284),
+    ]),
+    sectionBreak(),
+    ...body,
+    sectionBreak(),
+    subscribeCta(),
+    sectionBreak(),
+    heading(2, 'Related articles'),
+    related.length
+      ? block('Cards (related)', related.map(card))
+      : articleList('related', { topic: spec.topics[0], exclude: 'current', limit: 3 }),
+    sectionMetadata({ style: 'related' }),
+    sectionBreak(),
+    topics(),
+    sectionBreak(),
+    heading(2, 'Disclaimer'),
+    para('©2026 Westpac Banking Corporation ABN 33 007 457 141 (including where acting under any of its Westpac, St George, Bank of Melbourne or BankSA brands, collectively, "Westpac"). References to the "Westpac Group" are to Westpac and its subsidiaries and includes the directors, employees and representatives of Westpac and its subsidiaries.'),
+    heading(3, 'Things you should know'),
+    para('We respect your privacy. You can view our privacy policy here. Each time someone visits our site, data is captured so that we can accurately evaluate the quality of our content and make improvements for you.'),
+    para('This information has been prepared by Westpac and is intended for information purposes only. It is not intended to constitute any recommendation or financial advice and investment decisions should not be based on it. This information does not constitute an offer, or an inducement to subscribe for, purchase or sell any financial instrument or to enter into a legally binding contract.'),
+    sectionMetadata({ style: 'disclaimer' }),
+    sectionBreak(),
+    // These rows feed the page head and the query index; article-list reads them back as columns.
+    metadata({
+      Title: spec.title,
+      Description: spec.standfirst,
+      Template: 'article',
+      Section: spec.section,
+      Author: spec.author.name,
+      'Author Role': spec.author.role,
+      Published: spec.publishedIso,
+      'Read Time': spec.readTime,
+      Topics: spec.topics.join(', '),
+      Secure: 'false',
     }),
-    card({
-      picture: 'r2.jpg', topic: '#housing', topicHref: '/topic.housing', title: 'Q3 Australian dwelling finance: Bigger than expected investor pull back', href: '/economics/2026/11/q3-dwelling-finance', meta: 'November 11 2026 · 5 mins', authors: 'Matthew Hassan',
-    }),
-    card({
-      picture: 'r3.jpg', topic: '#housing', topicHref: '/topic.housing', title: 'Australian dwelling prices: Housing downturn deepens', href: '/economics/2026/11/housing-downturn-deepens', meta: 'November 02 2026 · 5 mins', authors: 'Matthew Hassan',
-    }),
-  ]),
-  sectionMetadata({ style: 'related' }),
-  sectionBreak(),
+  ]);
+}
 
-  topics(),
-  sectionBreak(),
+const dwellingPrices = articlePage({
+  section: 'economics',
+  slug: 'aus-cotality-dwelling-prices-november-2026',
+  title: 'Australian dwelling prices: Sharp acceleration in Brisbane and Perth price falls',
+  topics: ['housing', 'australia'],
+  author: { name: 'Matthew Hassan', path: '/authors/matthew-hassan', role: 'Head of Australian Macro-Forecasting, Westpac' },
+  publishedDisplay: '15:27 December 01 2026',
+  publishedIso: '2026-12-01',
+  readTime: '5 mins',
+  standfirst: 'November Cotality home value index: –1.7%mth; –5.8%yr',
+  image: 'article.jpg',
+  body: [
+    'The Cotality home value index, covering all capitals of Australia, fell 1.7% in November following (downwardly revised) 1.4% and 1.5% declines in October and September. Annual growth dropped to –5.8%yr with prices now down 8.5% from their peak in March.',
+    'Across the major cities, Brisbane and Perth again led the declines with eye-catching monthly falls of 3% and 3.5% respectively. Both cities entered the decline later in the piece: these markets have now seen prices decline just over 13% from mid-year peaks, slightly outpacing the Sydney correction. Melbourne and Adelaide continue to track milder declines.',
+    { heading: 'Policy' },
+    'Preliminary estimates show the number of sales, in rolling 3mth terms, down 7.8%qtr and 28.5%yr.',
+    { bullets: [
+      { lead: 'Prices:', rest: 'national index –1.7%mth, –5.8%yr.' },
+      { lead: 'Turnover:', rest: 'sales volumes down 28.5%yr on a rolling three-month basis.' },
+      { lead: 'Outlook:', rest: 'the pace of decline is expected to moderate through the first half of 2027.' },
+    ] },
+  ],
+  related: [
+    { picture: 'r1.jpg', topic: '#housing', topicHref: '/topic.housing', title: 'Housing sentiment sinks but buying intentions positive', href: '/economics/2026/11/housing-sentiment-november', meta: 'November 17 2026 · 6 mins', authors: 'Matthew Hassan' },
+    { picture: 'r2.jpg', topic: '#housing', topicHref: '/topic.housing', title: 'Q3 Australian dwelling finance: Bigger than expected investor pull back', href: '/economics/2026/11/q3-dwelling-finance', meta: 'November 11 2026 · 5 mins', authors: 'Matthew Hassan' },
+    { picture: 'r3.jpg', topic: '#housing', topicHref: '/topic.housing', title: 'Australian dwelling prices: Housing downturn deepens', href: '/economics/2026/11/housing-downturn-deepens', meta: 'November 02 2026 · 5 mins', authors: 'Matthew Hassan' },
+  ],
+});
 
-  heading(2, 'Disclaimer'),
-  para('©2026 Westpac Banking Corporation ABN 33 007 457 141 (including where acting under any of its Westpac, St George, Bank of Melbourne or BankSA brands, collectively, "Westpac"). References to the "Westpac Group" are to Westpac and its subsidiaries and includes the directors, employees and representatives of Westpac and its subsidiaries.'),
-  heading(3, 'Things you should know'),
-  para('We respect your privacy. You can view our privacy policy here. Each time someone visits our site, data is captured so that we can accurately evaluate the quality of our content and make improvements for you.'),
-  para('This information has been prepared by Westpac and is intended for information purposes only. It is not intended to constitute any recommendation or financial advice and investment decisions should not be based on it. This information does not constitute an offer, or an inducement to subscribe for, purchase or sell any financial instrument or to enter into a legally binding contract.'),
-  sectionMetadata({ style: 'disclaimer' }),
-  sectionBreak(),
+// The second article: its related cards come from the query index, not from authored rows.
+const rbnzReview = articlePage({
+  section: 'economics',
+  slug: 'rbnz-december-2026-mps-review',
+  title: 'Review of RBNZ December 2026 Monetary Policy Statement',
+  topics: ['rbnz', 'interestrates', 'newzealand'],
+  author: { name: 'Kelly Eckhold', path: '/authors/kelly-eckhold', role: 'Chief Economist, Westpac New Zealand' },
+  publishedDisplay: '14:05 December 09 2026',
+  publishedIso: '2026-12-09',
+  readTime: '3 mins',
+  standfirst: 'The RBNZ hiked the OCR to 3% as expected and revised up its forecasts for the OCR. Further hikes look likely from the first quarter of 2027.',
+  image: 'l1.jpg',
+  body: [
+    'The Reserve Bank of New Zealand lifted the Official Cash Rate by 25 basis points to 3.00% at its December meeting, in line with market pricing and our own forecast. The accompanying statement was moderately hawkish: the projected OCR track was revised up by around 30 basis points through 2027.',
+    'The Bank noted that inflation pressures have proved more persistent than expected in the September quarter, with non-tradables inflation still running above levels consistent with the midpoint of the target band. Capacity pressures in the labour market have eased only gradually.',
+    { heading: 'Outlook' },
+    'We now expect two further 25 basis point increases in the first half of 2027, taking the OCR to 3.50%, before an extended pause. The risks are tilted towards the Bank needing to do more if the housing market recovery broadens.',
+    { bullets: [
+      { lead: 'Decision:', rest: 'OCR raised 25bps to 3.00%.' },
+      { lead: 'Guidance:', rest: 'projected OCR peak lifted to around 3.60% in late 2027.' },
+      { lead: 'Our view:', rest: 'hikes in February and May 2027, then on hold.' },
+    ] },
+  ],
+});
 
-  // These rows feed the page head and the query index (see docs/AI-AUTHORING-PLAN.md, step 1);
-  // the article-list block reads them back as columns.
-  metadata({
-    Title: 'Australian dwelling prices: Sharp acceleration in Brisbane and Perth price falls',
-    Description: 'November Cotality home value index: –1.7%mth; –5.8%yr.',
-    Template: 'article',
-    Section: 'economics',
-    Author: 'Matthew Hassan',
-    'Author Role': 'Head of Australian Macro-Forecasting, Westpac',
-    Published: '2026-12-01',
-    'Read Time': '5 mins',
-    Topics: 'housing, australia',
-    Secure: 'false',
-  }),
-]);
 
 const outputs = {
   'nav.docx': nav,
@@ -287,7 +329,8 @@ const outputs = {
   'economics.docx': economics,
   'markets.docx': markets,
   'thought-leadership.docx': thoughtLeadership,
-  [`${ARTICLE_PATH.slice(1)}.docx`]: article,
+  [`${ARTICLE_PATH.slice(1)}.docx`]: dwellingPrices,
+  'economics/2026/12/rbnz-december-2026-mps-review.docx': rbnzReview,
 };
 
 for (const [relativePath, doc] of Object.entries(outputs)) {
