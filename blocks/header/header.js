@@ -1,8 +1,35 @@
+/**
+ * header: the Westpac IQ site header, built from the /nav document.
+ *
+ * The nav document has four sections, in this order:
+ *
+ *   section 0 | brand: one link to "/" holding the :westpac-w: icon and the text "IQ"
+ *   section 1 | sections: a bulleted list of the four site section links
+ *   section 2 | tools: Sign in (an <em> link), Subscribe (a <strong> link),
+ *               and a link with the :search: icon and the word "Search"
+ *   section 3 | utility: the "Westpac home" link shown in the red strip above the bar
+ *
+ * The nav document is shared by every page, so the "current section" underline
+ * is derived from the URL here, never authored.
+ * Canonical worked example: test/fixtures/nav.plain.html.
+ */
 import { getMetadata } from '../../scripts/aem.js';
 import { loadFragment } from '../fragment/fragment.js';
 
-// media query match that indicates mobile/tablet width
-const isDesktop = window.matchMedia('(min-width: 900px)');
+// media query match that indicates mobile/tablet width (the live site collapses at 992px)
+const isDesktop = window.matchMedia('(min-width: 992px)');
+
+/**
+ * Marks the section link that matches the page's first path segment, so
+ * /economics/2026/12/some-article underlines "Economics".
+ * @param {Element} navSections the nav-sections element
+ */
+function markCurrentSection(navSections) {
+  const currentSection = `/${window.location.pathname.split('/')[1] ?? ''}`;
+  navSections.querySelectorAll('a[href]').forEach((link) => {
+    if (link.getAttribute('href') === currentSection) link.setAttribute('aria-current', 'page');
+  });
+}
 
 /**
  * Closes the open nav dropdown (desktop) or the nav menu (mobile) on Escape
@@ -102,10 +129,30 @@ export default async function decorate(block) {
   nav.id = 'nav';
   while (fragment.firstElementChild) nav.append(fragment.firstElementChild);
 
-  const classes = ['brand', 'sections', 'tools'];
+  // The nav document has four sections: brand, section links, tools, and the
+  // red "Westpac home" utility strip that sits above the bar on the live site.
+  const classes = ['brand', 'sections', 'tools', 'utility'];
   classes.forEach((c, i) => {
     const section = nav.children[i];
     if (section) section.classList.add(`nav-${c}`);
+  });
+
+  // The utility strip renders above the nav bar, outside the grid.
+  const utilityStrip = nav.querySelector('.nav-utility');
+
+  // The search tool is authored as a link with a :search: icon and a text label.
+  // Mark it so the CSS can show the icon alone and keep the label for screen readers.
+  nav.querySelectorAll('.nav-tools a').forEach((link) => {
+    if (!link.querySelector('.icon-search')) return;
+    link.closest('p')?.classList.add('nav-search');
+    [...link.childNodes]
+      .filter((node) => node.nodeType === Node.TEXT_NODE && node.textContent.trim())
+      .forEach((textNode) => {
+        const label = document.createElement('span');
+        label.className = 'nav-search-label';
+        label.textContent = textNode.textContent.trim();
+        textNode.replaceWith(label);
+      });
   });
 
   const navBrand = nav.querySelector('.nav-brand');
@@ -117,6 +164,7 @@ export default async function decorate(block) {
 
   const navSections = nav.querySelector('.nav-sections');
   if (navSections) {
+    markCurrentSection(navSections);
     navSections.querySelectorAll(':scope .default-content-wrapper > ul > li').forEach((navSection) => {
       const subList = navSection.querySelector(':scope > ul');
       if (!subList) return;
@@ -155,6 +203,7 @@ export default async function decorate(block) {
 
   const navWrapper = document.createElement('div');
   navWrapper.className = 'nav-wrapper';
+  if (utilityStrip) navWrapper.append(utilityStrip);
   navWrapper.append(nav);
   block.append(navWrapper);
 }

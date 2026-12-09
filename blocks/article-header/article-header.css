@@ -1,0 +1,124 @@
+/*
+ * Article header: breadcrumb, navy condensed headline over a red rule, topic
+ * chips, author strip, time and share, standfirst, feature image. Sits in the
+ * article template's reading column (styles.css, body.article).
+ */
+.article-header .article-header-breadcrumb ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  margin: 0 0 24px;
+  padding: 0;
+  list-style: none;
+  color: var(--wiq-muted);
+  font-size: var(--body-font-size-xxs);
+}
+
+.article-header .article-header-breadcrumb li + li::before {
+  content: '';
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin: 0 8px 1px 0;
+  border: solid var(--wiq-muted);
+  border-width: 1.5px 1.5px 0 0;
+  transform: rotate(45deg);
+}
+
+.article-header .article-header-breadcrumb a:any-link {
+  color: var(--wiq-ink);
+}
+
+.article-header .article-header-breadcrumb [aria-current] {
+  color: var(--wiq-muted);
+}
+
+.article-header .article-header-title {
+  margin: 0 0 16px;
+  padding-bottom: 16px;
+  border-bottom: 2px solid var(--wiq-red);
+  font-size: var(--heading-font-size-xxl);
+  line-height: 1.05;
+  text-transform: none;
+}
+
+@media (width >= 992px) {
+  .article-header .article-header-title {
+    font-size: 40px;
+  }
+}
+
+.article-header .article-header-topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 20px;
+}
+
+.article-header .article-header-author {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 16px;
+}
+
+.article-header .article-header-author p {
+  margin: 0;
+}
+
+.article-header .article-header-author-image {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.article-header .article-header-author-role {
+  color: var(--wiq-muted);
+  font-size: var(--body-font-size-xs);
+}
+
+.article-header .article-header-published {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 0 0 20px;
+  padding: 12px 0;
+  border-top: 1px solid var(--wiq-border);
+  border-bottom: 1px solid var(--wiq-border);
+  color: var(--wiq-muted);
+  font-size: var(--body-font-size-xs);
+}
+
+.article-header .article-header-share {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--wiq-ink);
+  font-size: var(--body-font-size-xs);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.article-header .article-header-share::before {
+  content: '';
+  width: 16px;
+  height: 16px;
+  background: currentcolor;
+  mask: url('../../icons/share.svg') center / contain no-repeat;
+}
+
+.article-header .article-header-standfirst p {
+  margin: 0 0 16px;
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+.article-header .article-header-image {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+}

@@ -1,0 +1,35 @@
+/* Browse topics: wrapped red chips, with an outlined "Show more tags" button inline at the end. */
+.topics .topics-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.topics .topics-item {
+  display: inline-flex;
+}
+
+.topics .topics-item[hidden] {
+  display: none;
+}
+
+.topics .topics-toggle {
+  margin: 8px 0 0;
+  border: 1px solid var(--wiq-muted);
+  border-radius: var(--radius);
+  padding: 3px 10px;
+  background: var(--background-color);
+  color: var(--wiq-ink);
+  font-size: var(--body-font-size-xxs);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.topics .topics-toggle:hover,
+.topics .topics-toggle:focus-visible {
+  border-color: var(--wiq-navy);
+  color: var(--wiq-navy);
+}

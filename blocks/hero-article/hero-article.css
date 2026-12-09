@@ -1,0 +1,109 @@
+/*
+ * Featured article. Default (homepage): one tall white card, image on top with
+ * the topic chip over its corner, then title, meta, summary and author strip.
+ * `banner` variant (listing pages): image left, text right, on the grey band.
+ */
+.hero-article {
+  display: grid;
+  grid-template-columns: 1fr;
+  border: 1px solid var(--wiq-border);
+  background: var(--background-color);
+  color: var(--wiq-ink);
+}
+
+.hero-article .hero-article-media {
+  position: relative;
+}
+
+.hero-article .hero-article-image {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+.hero-article .hero-article-topic {
+  position: absolute;
+  bottom: 12px;
+  left: 16px;
+}
+
+.hero-article .hero-article-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px 16px 24px;
+}
+
+.hero-article .hero-article-title {
+  margin: 0;
+  font-family: var(--body-font-family);
+  font-size: var(--heading-font-size-l);
+  letter-spacing: 0;
+  line-height: 1.15;
+}
+
+.hero-article .hero-article-title a:any-link {
+  color: var(--wiq-navy);
+  text-decoration: none;
+}
+
+.hero-article .hero-article-title a:hover {
+  text-decoration: underline;
+}
+
+.hero-article .hero-article-summary {
+  margin: 0;
+  font-size: var(--body-font-size-s);
+  line-height: 1.5;
+}
+
+.hero-article .hero-article-author {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.hero-article .hero-article-author p {
+  margin: 0;
+}
+
+.hero-article .hero-article-author-role {
+  color: var(--wiq-muted);
+  font-size: var(--body-font-size-xs);
+}
+
+.hero-article .hero-article-author-image {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+/* listing page banner: no card chrome, image beside the text */
+.hero-article.banner {
+  border: 0;
+  background: transparent;
+}
+
+.hero-article.banner .hero-article-body {
+  padding: 16px 0 0;
+}
+
+@media (width >= 992px) {
+  .hero-article.banner {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 32px;
+    align-items: start;
+  }
+
+  .hero-article.banner .hero-article-body {
+    padding: 0;
+  }
+
+  .hero-article.banner .hero-article-topic {
+    position: static;
+    align-self: flex-start;
+  }
+}

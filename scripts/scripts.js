@@ -10,6 +10,9 @@ import {
   loadSections,
   loadCSS,
   buildBlock,
+  readBlockConfig,
+  toCamelCase,
+  toClassName,
 } from './aem.js';
 
 if (window.trustedTypes && window.trustedTypes.createPolicy) {
@@ -143,6 +146,42 @@ function decorateButtons(main) {
 }
 
 /**
+ * Applies each section's `section-metadata` block to the section and removes
+ * the block. `style` becomes classes (so "lead" gives `.section.lead`); every
+ * other key lands in the section's dataset. This boilerplate's aem.js no longer
+ * does this itself, and the Westpac IQ layouts (lead, well, related,
+ * disclaimer) are all section styles.
+ *
+ * Order matters: it must run after `decorateSections` (it looks for `.section`)
+ * and before `decorateBlocks` (otherwise `section-metadata` is loaded as a
+ * block and 404s). Fragments such as /nav and /footer also pass through
+ * `decorateMain`, which is how the footer's `footer-social` and `footer-legal`
+ * section styles are applied.
+ * @param {Element} main The container element
+ */
+function applySectionMetadata(main) {
+  // decorateSections has already wrapped the block: .section > div > .section-metadata
+  main.querySelectorAll(':scope > .section .section-metadata').forEach((metadataBlock) => {
+    const section = metadataBlock.closest('.section');
+    const config = readBlockConfig(metadataBlock);
+    Object.entries(config).forEach(([key, value]) => {
+      if (key === 'style') {
+        String(value).split(',').map((style) => toClassName(style.trim())).filter(Boolean)
+          .forEach((style) => section.classList.add(style));
+      } else if (key === 'id') {
+        section.id = toClassName(String(value));
+      } else {
+        // dataset rejects hyphenated names ("background-image"), so camel-case them
+        section.dataset[toCamelCase(key)] = value;
+      }
+    });
+    const wrapper = metadataBlock.parentElement;
+    metadataBlock.remove();
+    if (wrapper !== section && wrapper.childElementCount === 0) wrapper.remove();
+  });
+}
+
+/**
  * Decorates the main element.
  * @param {Element} main The main element
  */
@@ -151,6 +190,7 @@ export function decorateMain(main) {
   decorateIcons(main);
   buildAutoBlocks(main);
   decorateSections(main);
+  applySectionMetadata(main);
   decorateBlocks(main);
   decorateButtons(main);
 }

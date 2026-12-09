@@ -1,27 +1,117 @@
-.cards > ul {
-  list-style: none;
+/*
+ * Article teaser cards, as on westpaciq.com.au: white card, 1px border, 16:9
+ * image with the red topic chip overlapping its bottom-left corner, navy bold
+ * title, grey meta row with a clock, optional summary, red "By Author" line.
+ * Secure (sign-in only) cards carry a purple lock badge top-right.
+ */
+.cards .cards-list {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
   margin: 0;
   padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(257px, 1fr));
-  gap: 24px;
+  list-style: none;
 }
 
-.cards > ul > li {
-  border: 1px solid #dadada;
-  background-color: var(--background-color);
-}
-
-.cards .cards-card-body {
-  margin: 16px;
+.cards .cards-card {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--wiq-border);
+  background: var(--background-color);
 }
 
 .cards .cards-card-image {
-  line-height: 0;
+  position: relative;
 }
 
-.cards > ul > li img {
+.cards .cards-card-image img {
+  display: block;
   width: 100%;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 16 / 9;
   object-fit: cover;
+}
+
+/* no picture: a short strip so the chip and lock still have a home */
+.cards .cards-card-image-empty {
+  min-height: 56px;
+}
+
+.cards .cards-topic {
+  position: absolute;
+  bottom: 12px;
+  left: 16px;
+}
+
+.cards .cards-card-image-empty .cards-topic {
+  top: 16px;
+  bottom: auto;
+}
+
+.cards .cards-lock {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 36px;
+  height: 36px;
+  background: var(--wiq-purple);
+}
+
+.cards .cards-lock::before {
+  content: '';
+  position: absolute;
+  inset: 8px;
+  background: var(--background-color);
+  mask: url('../../icons/lock.svg') center / contain no-repeat;
+}
+
+.cards .cards-card-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  gap: 10px;
+  padding: 20px 16px 24px;
+}
+
+.cards .cards-title {
+  margin: 0;
+  font-size: var(--heading-font-size-m);
+  line-height: 1.2;
+}
+
+.cards .cards-title a:any-link {
+  color: var(--wiq-navy);
+  text-decoration: none;
+}
+
+.cards .cards-title a:hover {
+  text-decoration: underline;
+}
+
+.cards .cards-summary {
+  margin: 0;
+  color: var(--wiq-ink);
+  font-size: var(--body-font-size-xs);
+  line-height: 1.5;
+}
+
+.cards .cards-authors {
+  margin-top: auto;
+  padding-top: 6px;
+}
+
+@media (width >= 768px) {
+  .cards .cards-list {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (width >= 992px) {
+  .cards .cards-list {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  /* Two supporting stories stacked beside the hero. */
+  .cards.supporting .cards-list {
+    grid-template-columns: 1fr;
+  }
 }

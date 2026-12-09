@@ -1,0 +1,42 @@
+/*
+ * "Stay informed with Westpac IQ": a full-width pale pink band with a
+ * condensed navy heading, one line of copy, and a navy Subscribe button on the
+ * right. The band colour sits on the section (the `-container` class aem.js
+ * adds) so it runs edge to edge while the content keeps the page grid.
+ */
+main .section.subscribe-cta-container {
+  margin: 48px 0;
+  padding: 28px 0;
+  background: var(--wiq-pink);
+}
+
+.subscribe-cta .subscribe-cta-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.subscribe-cta .subscribe-cta-heading {
+  margin: 0 0 4px;
+  font-size: var(--heading-font-size-xl);
+}
+
+.subscribe-cta .subscribe-cta-text p {
+  margin: 0;
+  color: var(--wiq-ink);
+  font-size: var(--body-font-size-s);
+}
+
+/* the button is a site primary button (styles.css); only its placement is set here */
+.subscribe-cta .subscribe-cta-button {
+  align-self: flex-start;
+  margin: 0;
+}
+
+@media (width >= 768px) {
+  .subscribe-cta .subscribe-cta-inner {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}

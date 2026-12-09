@@ -1,20 +1,115 @@
+/*
+ * Westpac IQ footer: a red rule across the top, link columns with chevrons,
+ * the LinkedIn mark and W mark on one line, then the legal line and the
+ * numbered terms. Content comes from the /footer document: a `columns` block
+ * of link lists, then a section styled `footer-social`, then one styled
+ * `footer-legal` (section styles are applied by applySectionMetadata in
+ * scripts/scripts.js, which fragments pass through too).
+ */
 footer {
-  background-color: var(--light-color);
-  font-size: var(--body-font-size-xs);
+  margin-top: 48px;
+  border-top: 5px solid var(--wiq-red);
+  background-color: var(--background-color);
+  color: var(--wiq-muted);
+  font-size: var(--body-font-size-xxs);
 }
 
 footer .footer > div {
+  box-sizing: border-box;
+  max-width: calc(var(--content-width) + 2 * var(--gutter));
   margin: auto;
-  max-width: 1200px;
-  padding: 40px 24px 24px;
+  padding: 24px var(--gutter) 32px;
 }
 
 footer .footer p {
-  margin: 0;
+  margin: 0 0 8px;
 }
 
-@media (width >= 900px) {
-  footer .footer > div {
-    padding: 40px 32px 24px;
+footer .footer .section {
+  margin: 0 0 24px;
+}
+
+footer .footer .section > div {
+  padding: 0;
+}
+
+/* link columns */
+footer .footer .columns > div {
+  gap: 0 24px;
+}
+
+footer .footer .columns ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+footer .footer .columns li {
+  margin: 0 0 10px;
+  font-size: var(--body-font-size-xs);
+}
+
+footer .footer .columns li a:any-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--wiq-ink);
+}
+
+footer .footer .columns li a:any-link::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border: solid var(--wiq-ink);
+  border-width: 2px 2px 0 0;
+  transform: rotate(45deg);
+}
+
+@media (width >= 768px) {
+  footer .footer .columns > div > div {
+    padding-left: 24px;
+    border-left: 1px solid var(--wiq-border);
   }
+
+  footer .footer .columns > div > div:first-child {
+    padding-left: 0;
+    border-left: 0;
+  }
+}
+
+/* social row: LinkedIn left, W mark right */
+footer .footer .footer-social .default-content-wrapper {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 0 24px;
+  border-top: 1px solid var(--wiq-border);
+}
+
+footer .footer .footer-social .icon {
+  width: 28px;
+  height: 28px;
+}
+
+footer .footer .footer-social .icon-westpac-w {
+  width: 40px;
+}
+
+/* legal */
+footer .footer .footer-legal .default-content-wrapper {
+  padding-top: 16px;
+  border-top: 1px solid var(--wiq-border);
+}
+
+footer .footer .footer-legal ol {
+  margin: 8px 0 0;
+  padding-left: 18px;
+}
+
+footer .footer .footer-legal li {
+  margin-bottom: 6px;
+}
+
+footer .footer .footer-legal strong {
+  color: var(--wiq-ink);
 }
