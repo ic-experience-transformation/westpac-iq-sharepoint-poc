@@ -29,7 +29,7 @@ const DEFAULT_LIMIT = 3;
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June',
   'July', 'August', 'September', 'October', 'November', 'December'];
 
-/** "2026-12-01" -> "December 01 2026", as the live site writes dates. Anything else passes through. */
+/** "2026-12-01" -> "December 01 2026", as the live site writes dates. Other text passes through. */
 function displayDate(isoDate) {
   const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(isoDate ?? '');
   if (!match) return isoDate ?? '';
