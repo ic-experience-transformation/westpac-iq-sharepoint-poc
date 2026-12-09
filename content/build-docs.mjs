@@ -11,64 +11,30 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { Packer } from 'docx';
 import {
-  block, bullets, document, em, heading, image, link, metadata, numbered, para,
-  sectionBreak, sectionMetadata, strong, text,
+  block, bullets, document, em, heading, link, metadata, numbered, para,
+  sectionBreak, sectionMetadata, setPreviewHost, strong, text, toBuffer,
 } from './lib/word.mjs';
+import {
+  articleList, articlePage, card, heroArticle, SECTIONS, subscribeCta, TOPICS, topics,
+} from './lib/article-page.mjs';
 
 const outDir = path.join(path.dirname(fileURLToPath(import.meta.url)), 'out');
 
-/** A hero-article block: picture, topic, title + summary, author, date | read time. */
-function heroArticle({
-  picture, topic, topicHref, title, href, summary, author, date, readTime,
-}) {
-  return block('Hero Article', [
-    image(picture, 505, 284),
-    link(topic, topicHref),
-    [[heading(2, link(title, href)), para(summary)]],
-    [[para(image('author.jpg', 48, 48)), para(link(author.name, author.href)), para(author.role)]],
-    [date, readTime],
-  ]);
-}
-
-/** One cards row: optional picture cell, then the body paragraphs in order. */
-function card({
-  picture, topic, topicHref, title, href, meta, summary, authors, secure,
-}) {
-  const body = [
-    para(topicHref ? link(topic, topicHref) : topic),
-    para(link(title, href)),
-    para(meta),
-    ...(summary ? [para(summary)] : []),
-    para(authors),
-    ...(secure ? [para('secure')] : []),
-  ];
-  return picture ? [para(image(picture, 300, 169)), body] : [body];
-}
-
-const subscribeCta = () => block('Subscribe CTA', [
-  [[heading(2, 'Stay informed with Westpac IQ'), para('Get the latest reports straight to your inbox.'), para(link('Subscribe', '/subscribe'))]],
-]);
-
-const TOPICS = ['aud', 'australia', 'interestrates', 'nzd', 'usd', 'newzealand', 'rates', 'credit',
-  'yieldcurve', 'acgb', 'semigovernment', 'inflation', 'rba', 'basis', 'commodities', 'fx', 'ustreasury',
-  'abs', 'jpy', 'rbnz', 'housing', 'esg', 'sustainablefinance', 'payments'];
-
-const topics = () => [
-  heading(2, 'Browse topics'),
-  block('Topics', [[bullets(TOPICS.map((t) => link(`#${t}`, `/topic.${t}`)))]]),
-];
+// The generator writes documents for the POC site only, so its preview host is a
+// constant; the article service derives the same host from its configuration.
+const PREVIEW_HOST = 'https://main--westpac-iq-sharepoint-poc--ic-experience-transformation.aem.page';
+setPreviewHost(PREVIEW_HOST);
 
 /**
- * An article-list block: cards read from the query index at render time, so
- * these sections update themselves when an article is published.
- * `options` are the block's key/value rows (section, topic, limit, skip, exclude).
+ * The service rejects a brief whose topics are not in TOPICS; hand-written
+ * articles here get the same check so the generator cannot drift from it.
  */
-const articleList = (variant, options) => block(
-  `Article List (${variant})`,
-  Object.entries(options).map(([key, value]) => [key, String(value)]),
-);
+function checkedArticle(spec) {
+  const unknown = spec.topics.filter((topic) => !TOPICS.includes(topic));
+  if (unknown.length) throw new Error(`${spec.slug}: unknown topics ${unknown.join(', ')}`);
+  return articlePage(spec);
+}
 
 /** A section listing page: title, then every article of the section from the index. */
 const listingPage = (section, title, description) => document([
@@ -206,68 +172,18 @@ const home = document([
   }),
 ]);
 
-const economics = listingPage('economics', 'Economics', 'Analysis of the Australian and New Zealand economies, monetary policy, housing and more from Westpac Economics.');
-const markets = listingPage('markets', 'Markets', 'Rates, currencies, credit and commodities from Westpac Strategy.');
-const thoughtLeadership = listingPage('thought-leadership', 'Thought leadership', 'Insights on the themes shaping business and finance.');
+// One listing page per section; SECTIONS is the list the service validates against.
+const LISTING_COPY = {
+  economics: ['Economics', 'Analysis of the Australian and New Zealand economies, monetary policy, housing and more from Westpac Economics.'],
+  markets: ['Markets', 'Rates, currencies, credit and commodities from Westpac Strategy.'],
+  'thought-leadership': ['Thought leadership', 'Insights on the themes shaping business and finance.'],
+};
+const listingPages = Object.fromEntries(SECTIONS.map((section) => {
+  const [title, description] = LISTING_COPY[section];
+  return [`${section}.docx`, listingPage(section, title, description)];
+}));
 
-/**
- * An article page from a plain spec, so new articles are one object each.
- * `body` is a list of paragraphs: strings, or { heading }, or { bullets: [...] }.
- */
-function articlePage(spec) {
-  const body = spec.body.map((item) => {
-    if (typeof item === 'string') return para(item);
-    if (item.heading) return heading(2, item.heading);
-    if (item.bullets) return bullets(item.bullets.map((b) => (b.lead ? [text(`${b.lead} `, { bold: true }), b.rest] : b)));
-    return para('');
-  });
-  const related = spec.related ?? [];
-  return document([
-    block('Article Header', [
-      [[para(...spec.topics.flatMap((t, i) => (i ? [' ', link(`#${t}`, `/topic.${t}`)] : [link(`#${t}`, `/topic.${t}`)])))]],
-      [[heading(1, spec.title)]],
-      [[para(image('author.jpg', 48, 48)), para(link(spec.author.name, spec.author.path)), para(spec.author.role)]],
-      spec.publishedDisplay,
-      [[para(spec.standfirst)]],
-      image(spec.image, 505, 284),
-    ]),
-    sectionBreak(),
-    ...body,
-    sectionBreak(),
-    subscribeCta(),
-    sectionBreak(),
-    heading(2, 'Related articles'),
-    related.length
-      ? block('Cards (related)', related.map(card))
-      : articleList('related', { topic: spec.topics[0], exclude: 'current', limit: 3 }),
-    sectionMetadata({ style: 'related' }),
-    sectionBreak(),
-    topics(),
-    sectionBreak(),
-    heading(2, 'Disclaimer'),
-    para('©2026 Westpac Banking Corporation ABN 33 007 457 141 (including where acting under any of its Westpac, St George, Bank of Melbourne or BankSA brands, collectively, "Westpac"). References to the "Westpac Group" are to Westpac and its subsidiaries and includes the directors, employees and representatives of Westpac and its subsidiaries.'),
-    heading(3, 'Things you should know'),
-    para('We respect your privacy. You can view our privacy policy here. Each time someone visits our site, data is captured so that we can accurately evaluate the quality of our content and make improvements for you.'),
-    para('This information has been prepared by Westpac and is intended for information purposes only. It is not intended to constitute any recommendation or financial advice and investment decisions should not be based on it. This information does not constitute an offer, or an inducement to subscribe for, purchase or sell any financial instrument or to enter into a legally binding contract.'),
-    sectionMetadata({ style: 'disclaimer' }),
-    sectionBreak(),
-    // These rows feed the page head and the query index; article-list reads them back as columns.
-    metadata({
-      Title: spec.title,
-      Description: spec.standfirst,
-      Template: 'article',
-      Section: spec.section,
-      Author: spec.author.name,
-      'Author Role': spec.author.role,
-      Published: spec.publishedIso,
-      'Read Time': spec.readTime,
-      Topics: spec.topics.join(', '),
-      Secure: 'false',
-    }),
-  ]);
-}
-
-const dwellingPrices = articlePage({
+const dwellingPrices = checkedArticle({
   section: 'economics',
   slug: 'aus-cotality-dwelling-prices-november-2026',
   title: 'Australian dwelling prices: Sharp acceleration in Brisbane and Perth price falls',
@@ -283,21 +199,29 @@ const dwellingPrices = articlePage({
     'Across the major cities, Brisbane and Perth again led the declines with eye-catching monthly falls of 3% and 3.5% respectively. Both cities entered the decline later in the piece: these markets have now seen prices decline just over 13% from mid-year peaks, slightly outpacing the Sydney correction. Melbourne and Adelaide continue to track milder declines.',
     { heading: 'Policy' },
     'Preliminary estimates show the number of sales, in rolling 3mth terms, down 7.8%qtr and 28.5%yr.',
-    { bullets: [
-      { lead: 'Prices:', rest: 'national index –1.7%mth, –5.8%yr.' },
-      { lead: 'Turnover:', rest: 'sales volumes down 28.5%yr on a rolling three-month basis.' },
-      { lead: 'Outlook:', rest: 'the pace of decline is expected to moderate through the first half of 2027.' },
-    ] },
+    {
+      bullets: [
+        { lead: 'Prices:', rest: 'national index –1.7%mth, –5.8%yr.' },
+        { lead: 'Turnover:', rest: 'sales volumes down 28.5%yr on a rolling three-month basis.' },
+        { lead: 'Outlook:', rest: 'the pace of decline is expected to moderate through the first half of 2027.' },
+      ],
+    },
   ],
   related: [
-    { picture: 'r1.jpg', topic: '#housing', topicHref: '/topic.housing', title: 'Housing sentiment sinks but buying intentions positive', href: '/economics/2026/11/housing-sentiment-november', meta: 'November 17 2026 · 6 mins', authors: 'Matthew Hassan' },
-    { picture: 'r2.jpg', topic: '#housing', topicHref: '/topic.housing', title: 'Q3 Australian dwelling finance: Bigger than expected investor pull back', href: '/economics/2026/11/q3-dwelling-finance', meta: 'November 11 2026 · 5 mins', authors: 'Matthew Hassan' },
-    { picture: 'r3.jpg', topic: '#housing', topicHref: '/topic.housing', title: 'Australian dwelling prices: Housing downturn deepens', href: '/economics/2026/11/housing-downturn-deepens', meta: 'November 02 2026 · 5 mins', authors: 'Matthew Hassan' },
+    {
+      picture: 'r1.jpg', topic: '#housing', topicHref: '/topic.housing', title: 'Housing sentiment sinks but buying intentions positive', href: '/economics/2026/11/housing-sentiment-november', meta: 'November 17 2026 · 6 mins', authors: 'Matthew Hassan',
+    },
+    {
+      picture: 'r2.jpg', topic: '#housing', topicHref: '/topic.housing', title: 'Q3 Australian dwelling finance: Bigger than expected investor pull back', href: '/economics/2026/11/q3-dwelling-finance', meta: 'November 11 2026 · 5 mins', authors: 'Matthew Hassan',
+    },
+    {
+      picture: 'r3.jpg', topic: '#housing', topicHref: '/topic.housing', title: 'Australian dwelling prices: Housing downturn deepens', href: '/economics/2026/11/housing-downturn-deepens', meta: 'November 02 2026 · 5 mins', authors: 'Matthew Hassan',
+    },
   ],
 });
 
 // The second article: its related cards come from the query index, not from authored rows.
-const rbnzReview = articlePage({
+const rbnzReview = checkedArticle({
   section: 'economics',
   slug: 'rbnz-december-2026-mps-review',
   title: 'Review of RBNZ December 2026 Monetary Policy Statement',
@@ -313,22 +237,21 @@ const rbnzReview = articlePage({
     'The Bank noted that inflation pressures have proved more persistent than expected in the September quarter, with non-tradables inflation still running above levels consistent with the midpoint of the target band. Capacity pressures in the labour market have eased only gradually.',
     { heading: 'Outlook' },
     'We now expect two further 25 basis point increases in the first half of 2027, taking the OCR to 3.50%, before an extended pause. The risks are tilted towards the Bank needing to do more if the housing market recovery broadens.',
-    { bullets: [
-      { lead: 'Decision:', rest: 'OCR raised 25bps to 3.00%.' },
-      { lead: 'Guidance:', rest: 'projected OCR peak lifted to around 3.60% in late 2027.' },
-      { lead: 'Our view:', rest: 'hikes in February and May 2027, then on hold.' },
-    ] },
+    {
+      bullets: [
+        { lead: 'Decision:', rest: 'OCR raised 25bps to 3.00%.' },
+        { lead: 'Guidance:', rest: 'projected OCR peak lifted to around 3.60% in late 2027.' },
+        { lead: 'Our view:', rest: 'hikes in February and May 2027, then on hold.' },
+      ],
+    },
   ],
 });
-
 
 const outputs = {
   'nav.docx': nav,
   'footer.docx': footer,
   'index.docx': home,
-  'economics.docx': economics,
-  'markets.docx': markets,
-  'thought-leadership.docx': thoughtLeadership,
+  ...listingPages,
   [`${ARTICLE_PATH.slice(1)}.docx`]: dwellingPrices,
   'economics/2026/12/rbnz-december-2026-mps-review.docx': rbnzReview,
 };
@@ -336,7 +259,9 @@ const outputs = {
 for (const [relativePath, doc] of Object.entries(outputs)) {
   const target = path.join(outDir, relativePath);
   mkdirSync(path.dirname(target), { recursive: true });
+  // Written one after another so the console log reads in the same order as `outputs`.
   // eslint-disable-next-line no-await-in-loop
-  writeFileSync(target, await Packer.toBuffer(doc));
+  writeFileSync(target, await toBuffer(doc));
+  // eslint-disable-next-line no-console
   console.log('wrote', path.relative(process.cwd(), target));
 }

@@ -1,0 +1,17 @@
+{
+  "name": "westpac-iq-article-service",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Turns an article brief into a Word document in SharePoint and previews/publishes it on Edge Delivery; HTTP + OpenAPI + MCP.",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.24.3",
+    "docx": "^9.5.1",
+    "zod": "^3.25.76",
+    "zod-to-json-schema": "^3.25.2"
+  }
+}

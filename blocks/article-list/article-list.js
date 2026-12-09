@@ -13,8 +13,8 @@
  *   index    | /query-index.json    another index to read (default /query-index.json)
  *
  * Index columns it reads (written by each article's Metadata table and the
- * index definition in the site config): path, title, description, image,
- * author, published (ISO date), readTime, section, topics, secure.
+ * index definition in the site config, kept in content/query.yaml): path, title,
+ * description, image, author, published (ISO date), readTime, section, topics, secure.
  *
  * Variants (block classes): supporting, latest, related. CSS lives in cards.css,
  * which this block loads, since the markup is the cards markup.
@@ -26,6 +26,8 @@ import { cardHTML } from '../../scripts/article-utils.js';
 
 const DEFAULT_INDEX = '/query-index.json';
 const DEFAULT_LIMIT = 3;
+// Also in service/article.mjs: this file is served to the browser and cannot
+// import from service/, so the two copies are deliberate.
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June',
   'July', 'August', 'September', 'October', 'November', 'December'];
 

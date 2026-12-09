@@ -3,6 +3,7 @@
  * image with the red topic chip overlapping its bottom-left corner, navy bold
  * title, grey meta row with a clock, optional summary, red "By Author" line.
  * Secure (sign-in only) cards carry a purple lock badge top-right.
+ * The article-list block renders the same markup and loads this file too.
  */
 .cards .cards-list {
   display: grid;

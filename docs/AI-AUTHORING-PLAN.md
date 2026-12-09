@@ -132,6 +132,20 @@ within a minute, with no other edit.
 Done when: `curl` with a JSON brief produces a live article and the agent-facing OpenAPI
 description is published.
 
+**Step 2: built on 9 December 2026, what differs from the plan.** The service is in
+`service/` (`service/README.md`), a plain Node HTTP server rather than an Azure Function
+so it runs anywhere; the function host is a deployment choice left to step 5. The brief's
+body is structured JSON (strings, `{heading}`, `{bullets}`) instead of markdown, because an
+assistant produces structure more reliably than it produces markdown that then has to be
+parsed. The hero image comes by URL only (`https:`, optional host allow-list), not base64,
+and is embedded in the document rather than uploaded next to it. A third operation,
+`articleStatus`, was added so an assistant can tell "previewed" from "live". The query
+index is not re-published on publish: the indexer refreshes `/query-index.json` on its
+own about 30 seconds after each publish (learned in step 1), so there is nothing to do.
+Validation covers section, topic list, slug shape and a real calendar date; "slug unique"
+is an overwrite check against Edge Delivery (`overwrite: true` to replace), and "author
+exists" is not checked, since there are no author pages yet. The audit log is not built.
+
 ### Step 3: Copilot Studio agent (1.5 days)
 
 - Create the agent "Westpac IQ Author" in the Power Platform environment. Instructions carry
@@ -155,7 +169,10 @@ Done when: a tester with no knowledge of the system publishes an article from Te
 
 ### Step 5: Hardening, docs and demo script (1 day)
 
-- Rate limit and input size caps on the service; secrets in Key Vault; key rotation note.
+- Rate limit on the service (the 256 KB body cap exists); secrets in Key Vault; key rotation note.
+- Carried over from step 2: the audit log (who, when, which document, which action) to
+  Application Insights; author validation once author pages exist; the Azure Function
+  App (or App Service) deployment of `service/`.
 - Move the SharePoint connection from "Connect User" to "Connect Application"
   (`SETUP-GUIDE.md`, Part D) so the content pull does not expire with a user session.
 - Extend `SETUP-GUIDE.md` with a Part H for the service and the agent; demo script with
