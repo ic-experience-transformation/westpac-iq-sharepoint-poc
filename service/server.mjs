@@ -7,7 +7,7 @@
  *
  *   POST /articles, POST /articles/publish, GET /articles/status   plain JSON over HTTP
  *   GET  /openapi.json        the contract, for a Copilot Studio custom connector
- *   POST /mcp                 the same operations as MCP tools, for Claude and ChatGPT
+ *   POST /mcp                 the same operations as MCP tools (GET answers 405)
  *   GET  /health
  *
  * Every call except /health and /openapi.json needs `Authorization: Bearer <SERVICE_TOKEN>`.
@@ -84,11 +84,11 @@ function readBody(req) {
   });
 }
 
-/** Constant-time comparison, so a wrong token takes as long to reject as a nearly right one. */
 /**
  * Callers prove themselves with the service token, either as
  * `Authorization: Bearer <token>` (Claude, curl) or as `x-api-key: <token>`
  * (Copilot Studio's API-key connection sends a bare value in a named header).
+ * Constant-time comparison, so a wrong token takes as long to reject as a nearly right one.
  */
 function authorised(req) {
   if (!config.serviceToken) return true;
@@ -110,9 +110,20 @@ async function runOperation(req, res, url, operation) {
   return send(res, 200, await operation.run(parsed.data, context));
 }
 
+/**
+ * One line per request (time, route, user agent) so a connector handshake, such as
+ * Copilot Studio probing /mcp, can be followed from the terminal without a debugger.
+ * Logged before the token check so refused calls show up too; never logs the token.
+ */
+function logRequest(req, route) {
+  // eslint-disable-next-line no-console
+  console.log(new Date().toISOString(), route, req.headers['user-agent'] || '');
+}
+
 async function handle(req, res) {
   const url = new URL(req.url, `http://${req.headers.host}`);
   const route = `${req.method} ${url.pathname}`;
+  logRequest(req, route);
 
   if (route === 'GET /health') return send(res, 200, { ok: true, uploadTarget: config.uploadTarget });
   if (route === 'GET /openapi.json') return send(res, 200, openapi);
@@ -120,6 +131,11 @@ async function handle(req, res) {
 
   try {
     if (url.pathname === '/mcp') {
+      // Stateless: nothing to stream, so a GET (an SSE subscription) would hang
+      // forever. The Power Platform connector behind Copilot Studio opens one while
+      // connecting; answer 405 as the spec allows. Its other quirk, the Accept header,
+      // is handled in mcp.mjs: drop both together if that connector goes away.
+      if (req.method === 'GET') return send(res, 405, { error: 'stateless MCP: POST only' });
       const body = req.method === 'POST' ? await readBody(req) : undefined;
       return await handleMcp(req, res, body, operations, context);
     }

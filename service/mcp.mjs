@@ -34,7 +34,16 @@ export function createMcpServer(operations, context) {
 /** Stateless: a fresh server and transport per request, nothing kept between calls. */
 export async function handleMcp(req, res, body, operations, context) {
   const server = createMcpServer(operations, context);
-  const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined });
+  // The Power Platform connector behind Copilot Studio sends `Accept: application/json`
+  // only, and the SDK refuses a POST with 406 unless Accept also lists text/event-stream.
+  // Pretend every client sent both (this deliberately ignores real client preferences),
+  // and answer in plain JSON (enableJsonResponse) so no client gets a stream it did not
+  // ask for; the spec allows JSON. The same connector's GET is answered in server.mjs.
+  req.headers.accept = 'application/json, text/event-stream';
+  const transport = new StreamableHTTPServerTransport({
+    sessionIdGenerator: undefined,
+    enableJsonResponse: true,
+  });
   res.on('close', () => { transport.close(); server.close(); });
   await server.connect(transport);
   await transport.handleRequest(req, res, body);

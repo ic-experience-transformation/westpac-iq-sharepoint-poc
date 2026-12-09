@@ -27,6 +27,7 @@ brief JSON ──> service/article.mjs    (validate with zod, build .docx via co
 | `config.mjs` | reads `.env` and the process environment once; fails at startup when a required key is missing |
 | `errors.mjs` | `BadRequest`, the one error that becomes an HTTP 400 |
 | `*.test.mjs` | `node --test` suites for the pure parts |
+| `copilot-studio/instructions.md`, `copilot-studio/mcp-connector.swagger.json` | the agent's instructions, and the Power Platform custom connector that wraps `/mcp` (below) |
 
 ## Run
 
@@ -68,7 +69,7 @@ cd service && UPLOAD_TARGET=local SERVICE_ENV_FILE= EDS_ORG=x EDS_SITE=y EDS_API
 | `POST /articles/publish` | `{ "path": "/economics/2026/12/slug" }`; promotes the preview to live |
 | `GET /articles/status?path=…` | `{ source, preview, live }`: what Edge Delivery knows about a page |
 | `GET /openapi.json` | the contract, for a Copilot Studio custom connector |
-| `POST /mcp` | the same three operations as MCP tools `create_article`, `publish_article`, `article_status` (streamable HTTP, stateless) |
+| `POST /mcp` | the same three operations as MCP tools `create_article`, `publish_article`, `article_status` (streamable HTTP, stateless; `GET /mcp` answers 405) |
 | `GET /health` | liveness and the active upload target |
 
 A brief:
@@ -161,3 +162,28 @@ New tool > Model Context Protocol): Server URL `https://<host>/mcp`, authenticat
 instructions to paste are in `copilot-studio/instructions.md`. For a first look the
 host can be a Cloudflare quick tunnel (`cloudflared tunnel --url http://localhost:8787`),
 whose URL changes on every start; for anything lasting, deploy the service (above).
+
+### When the MCP dialog is unavailable: the custom connector route
+
+Some environments refuse the dialog above with "Remote MCP servers aren't available in
+this environment. Create a custom connector instead." (the bbulls developer environment
+did, December 2026). The same endpoint then goes in as a Power Platform custom connector:
+
+1. Power Apps or Power Automate > Custom connectors > New custom connector > **Import an
+   OpenAPI file**, choose `copilot-studio/mcp-connector.swagger.json`, name it, Create.
+   The file's `x-ms-agentic-protocol: mcp-streamable-1.0` is what makes Power Platform
+   treat the one `POST /mcp` action as an MCP server.
+2. On the connector's Test tab, **New connection**, paste the `SERVICE_TOKEN` as the API
+   key (only the 48-character value). Testing `InvokeMCP` with `jsonrpc` 2.0, `id` 1,
+   `method` tools/list should return 200 and the three tools.
+3. In the agent, Plugins > search the connector name > Add, then set Authentication to
+   **Shared account** with that connection.
+
+The file's `host` is the current tunnel or deployment hostname; edit it (or the
+connector's General tab) every time the service moves. This route is also why two
+workarounds exist in the code: the connector runtime sends `Accept: application/json`
+only, so `mcp.mjs` rewrites Accept and answers in JSON, and it opens a `GET /mcp`
+stream while connecting, so `server.mjs` answers GET with 405 instead of hanging.
+
+The server prints one line per request (time, route, user agent) to stdout, which is
+how to watch the connector's handshake arrive.
