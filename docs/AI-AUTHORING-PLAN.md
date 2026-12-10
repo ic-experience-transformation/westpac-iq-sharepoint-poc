@@ -155,6 +155,11 @@ exists" is not checked, since there are no author pages yet. The audit log is no
 
 ### Step 3: Copilot Studio agent (1.5 days) — END-TO-END PROVEN 10 December 2026
 
+The platform-by-platform walk-through of the proven chain, with URLs and examples, is
+`docs/PLATFORMS.md`. Later the same day the agent was published to the Microsoft 365 and
+Teams channel, approved for all users in the Microsoft 365 admin centre, and used from the
+Microsoft 365 Copilot app to create a second article (AUD/USD markets piece).
+
 Proven: the agent "Westpac IQ Author" in the bbulls developer environment took the RBA
 test brief in the Copilot Studio Preview, drafted from the notes only, waited for approval,
 called `create_article` (document in SharePoint, preview link, placeholder-image warning

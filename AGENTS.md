@@ -28,4 +28,5 @@ Edge Delivery Services. Read a block first. Omissions are in the repo or known.
 - `test/fixtures/home.html` and `article.html` are the worked examples of every block's authoring shape; `nav.plain.html` and `footer.plain.html` stand in for the `/nav` and `/footer` documents. Serve the folder statically (`python3 -m http.server 3002`) and open `/test/fixtures/home.html`.
 - Setup and troubleshooting of the SharePoint connection: `docs/SETUP-GUIDE.md`.
 - AI authoring (Copilot Studio agent, article service, self-updating listing): plan and estimates in `docs/AI-AUTHORING-PLAN.md`.
+- Every platform in that chain (Copilot Studio, Power Platform connector, tunnel, service, Entra, Graph, SharePoint, Edge Delivery, admin centres) with URLs and examples: `docs/PLATFORMS.md`.
 - Article service (brief JSON -> SharePoint document -> preview/publish; HTTP + OpenAPI + MCP): `service/README.md`, run with `node service/server.mjs`; secrets in `service/.env` (gitignored).
