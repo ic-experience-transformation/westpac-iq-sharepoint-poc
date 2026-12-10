@@ -40,6 +40,64 @@ Two things never happen: Graph never calls the service (the service always calls
 the agent never touches SharePoint or Edge Delivery directly. The service is the only piece
 that holds those credentials.
 
+## Where we intend to take it
+
+The custom service exists because nothing else could build the Word document. Once the
+article layout lives in SharePoint as a template, the remaining work (fill, save, preview,
+publish) is native Power Platform, and the service, the custom connector and the tunnel go.
+
+```mermaid
+flowchart LR
+    subgraph author["Author surfaces"]
+        M365[Microsoft 365\nCopilot app / Teams]
+        WORD[Copilot in Word\nor a person in Word]
+    end
+    AGENT[Copilot Studio agent\nWestpac IQ Author]
+    subgraph flows["Agent flows (Power Automate, called as tools)"]
+        CREATE[create_article flow]
+        PUBLISH[publish_article flow]
+    end
+    TPL[(SharePoint\narticle-template.docx\nlibrary template, content controls)]
+    WOL[Word Online connector\nPopulate a Word template]
+    SPC[SharePoint connector\nCreate file in\nwebsite/section/yyyy/mm]
+    HTTP[HTTP action\nadmin.hlx.page\npreview and live]
+    SP[(SharePoint\nWestpacIQContent / website)]
+    EDS[Edge Delivery site\naem.page / aem.live]
+    IDX[query-index.json]
+
+    M365 --> AGENT
+    AGENT -->|brief| CREATE
+    AGENT -->|path| PUBLISH
+    CREATE --> WOL
+    TPL --> WOL
+    WOL -->|filled .docx| SPC --> SP
+    CREATE --> HTTP
+    PUBLISH --> HTTP
+    HTTP -->|reads document| SP
+    HTTP --> EDS --> IDX
+    WORD -->|New > Westpac IQ article| TPL
+    WORD -->|saves into folder, sidekick preview| SP
+```
+
+What changes against the diagram above:
+
+| Today | Target |
+|---|---|
+| Article layout in code (`content/lib/article-page.mjs`) | One `article-template.docx` in the `website` library, registered as a library template; editors change it in Word |
+| Article service (Node) builds the document and orchestrates | Two agent flows: Word Online "Populate a Microsoft Word template", SharePoint "Create file", HTTP to the admin API |
+| Custom connector + API key connection + Cloudflare tunnel | Gone; the agent calls the flows directly and the flows use their own connections |
+| Entra app registration + Graph calls | Gone; the SharePoint connector runs as a service account |
+| Edge Delivery API key in `service/.env` | In the HTTP action's connection |
+| MCP endpoint for Claude / ChatGPT | Dropped, unless a thin MCP front is kept for parity later |
+| Brief rules in a tested zod schema | Agent instructions plus Condition steps in the flow |
+
+Sequence: build and register the template first (both futures need it), point the existing
+service at it to prove the template renders, then build the two flows against the same
+template, publish one article through them, and only then retire the service, connector and
+tunnel. Known limit: the populate-template action handles fixed fields and repeating
+paragraphs well, but headings and bullet lists inside the body and inline images need the
+template designed for them up front.
+
 ## The platforms, in the order an article meets them
 
 ### 1. Copilot Studio
